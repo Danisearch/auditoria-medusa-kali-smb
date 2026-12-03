@@ -55,7 +55,7 @@ A enumeração permite conhecer informações expostas pelo serviço; o password
 
 A captura abaixo mostra o resultado do Medusa. Os demais registros de tentativa e os valores de senha foram ocultados para publicação.
 
-![Resultado do teste SMB](images/medusa-smb-redacted.png)
+![Resultado do teste SMB](Images/medusa-smb-redacted.png)
 
 ## Referência
 
