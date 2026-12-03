@@ -43,10 +43,6 @@ A saída do Medusa indicou uma autenticação aceita para a conta de laboratóri
 
 O resultado mostra que uma credencial fraca ou padrão pode permitir acesso a compartilhamentos SMB. Para reduzir esse risco, é recomendável remover ou alterar contas padrão, usar senhas fortes e únicas, restringir SMB aos dispositivos que precisam do serviço, desativar SMBv1 quando não for necessário, aplicar o menor privilégio e monitorar falhas e sucessos de autenticação.
 
-## Cenários não realizados
-
-O FTP foi identificado, mas não foi testado com o Medusa. Também não foi realizado o cenário de formulário web no DVWA. O projeto foi concentrado na enumeração e no teste de autenticação SMB.
-
 ## Aprendizados
 
 Com a enumeração, consegui identificar informações que o serviço SMB deixava visíveis. Depois, usei o password spraying para testar as combinações de usuários e senhas da lista de laboratório. O teste mostrou como uma credencial padrão pode permitir acesso ao serviço e por que é importante trocá-la, restringir quem pode acessar o SMB e acompanhar os registros de autenticação.
@@ -57,6 +53,6 @@ A captura abaixo mostra o resultado do Medusa. Os demais registros de tentativa 
 
 ![Resultado do teste SMB](Images/medusa-smb-redacted.png)
 
-## Referência
+## Referências
 
 - [Santander — Cibersegurança do Zero à Prática (DIO)](https://web.dio.me/track/bootcamp-santander-ciberseguranca-do-zero-a-pratica)
