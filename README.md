@@ -49,7 +49,7 @@ O FTP foi identificado, mas não foi testado com o Medusa. Também não foi real
 
 ## Aprendizados
 
-A enumeração permite conhecer informações expostas pelo serviço; o password spraying testa combinações de usuários e senhas. O resultado reforça a importância de substituir credenciais padrão, limitar o acesso aos serviços e acompanhar os registros de autenticação.
+Com a enumeração, consegui identificar informações que o serviço SMB deixava visíveis. Depois, usei o password spraying para testar as combinações de usuários e senhas da lista de laboratório. O teste mostrou como uma credencial padrão pode permitir acesso ao serviço e por que é importante trocá-la, restringir quem pode acessar o SMB e acompanhar os registros de autenticação.
 
 ## Evidências
 
