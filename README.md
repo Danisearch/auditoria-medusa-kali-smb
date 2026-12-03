@@ -1,10 +1,10 @@
-# Auditoria controlada de autenticação SMB com Kali Linux e Medusa
+# Auditoria de autenticação SMB com Kali Linux e Medusa
 
-Projeto prático de cibersegurança desenvolvido em laboratório virtual para estudar enumeração e tentativas de autenticação em SMB, observar o risco de credenciais fracas ou padrão e propor medidas de prevenção.
+Projeto prático realizado em um laboratório virtual para estudar enumeração de usuários e tentativas de autenticação SMB com o Medusa.
 
-## Escopo e autorização
+## Escopo
 
-Todos os testes descritos aqui foram realizados no ambiente virtual de laboratório, contra a VM Metasploitable 2 identificada como `192.168.56.4`. Não direcione os comandos ou wordlists para sistemas de terceiros. As listas são apenas material de teste; nunca use nem publique senhas pessoais ou reutilizadas.
+Os testes foram realizados na VM Metasploitable 2, dentro da rede virtual Host-only do VirtualBox. O alvo usado foi `192.168.56.4`.
 
 ## Ambiente
 
@@ -12,70 +12,49 @@ Todos os testes descritos aqui foram realizados no ambiente virtual de laborató
 |---|---|
 | Virtualizador | Oracle VirtualBox |
 | Máquina de auditoria | Kali Linux |
-| Alvo vulnerável | Metasploitable 2 |
+| Alvo | Metasploitable 2 |
 | IP do Kali | `192.168.56.3/24` |
 | IP do alvo | `192.168.56.4/24` |
-| Rede | Host-only nas duas VMs, adaptador `vboxnet0` |
+| Rede | Host-only, adaptador `vboxnet0` |
 
 ## Preparação e reconhecimento
 
-A conectividade foi validada com `ping`: 4 pacotes enviados, 4 recebidos e nenhuma perda. O reconhecimento da porta FTP foi feito com:
+A conexão entre as máquinas foi confirmada com `ping`: quatro pacotes enviados e recebidos, sem perda.
+
+O reconhecimento da porta FTP foi feito com:
 
 ```bash
 nmap -sV -p 21 192.168.56.4
 ```
 
-O resultado identificou `21/tcp` como aberto, com `vsftpd 2.3.4`. Esse achado foi registrado como reconhecimento do serviço; não é evidência de autenticação FTP.
+O Nmap identificou a porta `21/tcp` aberta, com o serviço `vsftpd 2.3.4`. O FTP foi apenas identificado; não foi realizado teste de autenticação nesse serviço.
 
-## Cenário realizado — enumeração e password spraying em SMB
+## Enumeração e teste de autenticação SMB
 
-### Enumeração
+A enumeração com o enum4linux identificou o grupo de trabalho `WORKGROUP` e informações de usuários do ambiente. O teste de autenticação foi feito com o Medusa, usando os arquivos locais `smb_users.txt` e `pass.txt`:
 
-Foi usado o enum4linux contra o alvo do laboratório. A saída registrada em `enum4_output.txt` identificou o grupo de trabalho `WORKGROUP`. A captura também mostra informações conhecidas de usuários, mas a lista completa não é reproduzida aqui.
-
-### Teste de autenticação
-
-A captura da execução do Medusa mostra o módulo SMB (`smbnt`) testando usuários e senhas dos arquivos locais `smb_users.txt` e `pass.txt`, com uma tarefa simultânea. O alvo exibido é `192.168.56.4`. O resultado mostrou uma autenticação válida para a conta de laboratório `msfadmin`, com acesso permitido ao recurso `ADMIN$`.
-
-O comando exato não foi preservado no material compartilhado. Para reproduzir o teste no mesmo laboratório, o comando usado deve ser registrado aqui, após conferi-lo no histórico do terminal:
-
-```text
-[Inserir o comando exato executado, sem incluir senhas]
+```bash
+medusa -h 192.168.56.4 -U smb_users.txt -P pass.txt -M smbnt -t 1
 ```
 
-As listas usadas devem ser mantidas somente se contiverem valores fictícios para o laboratório. Não publique credenciais reais. A captura original revela a senha encontrada em texto claro; publique uma cópia recortada ou borrada que esconda essa linha.
+A saída do Medusa indicou uma autenticação aceita para a conta de laboratório `msfadmin`, com acesso permitido ao recurso `ADMIN$`. O teste foi direcionado à VM Metasploitable 2.
 
-### Interpretação
+## Análise e prevenção
 
-O teste demonstra que uma credencial fraca ou padrão pode permitir autenticação SMB e acesso a um compartilhamento administrativo. A enumeração de usuários ajuda a entender a superfície de autenticação do serviço, por isso deve ser limitada e monitorada em ambientes reais.
+O resultado mostra que uma credencial fraca ou padrão pode permitir acesso a compartilhamentos SMB. Para reduzir esse risco, é recomendável remover ou alterar contas padrão, usar senhas fortes e únicas, restringir SMB aos dispositivos que precisam do serviço, desativar SMBv1 quando não for necessário, aplicar o menor privilégio e monitorar falhas e sucessos de autenticação.
 
-### Medidas de prevenção
+## Cenários não realizados
 
-- Remover ou alterar contas e senhas padrão; adotar senhas únicas e fortes.
-- Restringir SMB às redes e aos dispositivos que realmente precisam dele, bloqueando o acesso externo.
-- Desativar SMBv1 quando não for necessário e manter sistemas atualizados.
-- Aplicar bloqueio temporário ou atraso após falhas repetidas, com cuidado para evitar abuso de bloqueio de contas.
-- Monitorar falhas e sucessos de autenticação, enumeração e acesso a compartilhamentos administrativos; gerar alertas para padrões anormais.
-- Aplicar o menor privilégio e revisar permissões de compartilhamentos administrativos.
-
-## Cenários não incluídos
-
-O FTP foi identificado durante o reconhecimento, mas não há evidência compartilhada de um teste de autenticação com Medusa. O cenário de formulário web do DVWA também não foi demonstrado. Este projeto foi adaptado para aprofundar o cenário SMB, uma possibilidade prevista no enunciado flexível.
+O FTP foi identificado, mas não foi testado com o Medusa. Também não foi realizado o cenário de formulário web no DVWA. O projeto foi concentrado na enumeração e no teste de autenticação SMB.
 
 ## Aprendizados
 
-- Enumeração e password spraying são etapas distintas: a primeira coleta informações; a segunda testa combinações de credenciais.
-- Credenciais padrão ou fracas podem levar a acesso não autorizado a recursos SMB.
-- Limitar a taxa e o escopo do teste, usar uma VM vulnerável e manter a rede isolada são partes essenciais de um exercício seguro.
-- A prevenção combina política de senhas, restrição de rede, menor privilégio e monitoramento.
+A enumeração permite conhecer informações expostas pelo serviço; o password spraying testa combinações de usuários e senhas. O resultado reforça a importância de substituir credenciais padrão, limitar o acesso aos serviços e acompanhar os registros de autenticação.
 
 ## Evidências
 
-Adicionar em `images/` capturas do ambiente e dos resultados, depois de revisar cada imagem para remover senhas, dados pessoais e informações fora do laboratório. Os arquivos de wordlist não devem conter credenciais reais.
+As capturas do ambiente e dos resultados estão na pasta `images/`. A imagem da execução do Medusa deve ser publicada sem a senha visível.
 
-## Referências
+## Referência
 
-- [Kali Linux — documentação oficial](https://www.kali.org/docs/virtualization/)
-- [Medusa — documentação](https://jmk-foofus.github.io/medusa/medusa.html)
-- [DVWA — repositório oficial](https://github.com/digininja/DVWA)
-- [Nmap — manual oficial](https://nmap.org/book/)
+- [Santander — Cibersegurança do Zero à Prática (DIO)](https://web.dio.me/track/bootcamp-santander-ciberseguranca-do-zero-a-pratica)
